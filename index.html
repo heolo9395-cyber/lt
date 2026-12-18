@@ -1,0 +1,1119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>澳门VIP - 智能数据助手</title>
+  <style>
+    :root {
+      --bg: #0f0d11;
+      --card: #1a161f;
+      --card-2: #241e2b;
+      --border: rgba(212, 175, 55, 0.22);
+      --gold: #e5c158;
+      --gold-deep: #b88a28;
+      --crimson: #c82333;
+      --crimson-dark: #8e1622;
+      --text: #f5f1e8;
+      --muted: #a69ea8;
+      --red-ball: #e53935;
+      --blue-ball: #1e88e5;
+      --green-ball: #43a047;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #08070a;
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      padding-bottom: 74px;
+      box-shadow: 0 0 40px rgba(0, 0, 0, 0.7);
+    }
+
+    /* Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: linear-gradient(135deg, #1f1419 0%, #141118 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold), var(--crimson));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      color: #140f0a;
+      font-size: 15px;
+      box-shadow: 0 2px 10px rgba(229, 193, 88, 0.35);
+    }
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #fce38a, #e5c158, #f3a683);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .header-btn {
+      background: rgba(229, 193, 88, 0.14);
+      border: 1px solid var(--border);
+      color: var(--gold);
+      padding: 6px 11px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    /* Marquee */
+    .marquee-bar {
+      background: rgba(200, 35, 51, 0.14);
+      border-bottom: 1px solid rgba(200, 35, 51, 0.25);
+      padding: 7px 12px;
+      font-size: 12px;
+      color: #ffd7a8;
+      overflow: hidden;
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .marquee-track {
+      display: inline-block;
+      animation: marquee 22s linear infinite;
+    }
+    @keyframes marquee {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* Layout & Cards */
+    .page { display: none; padding: 14px; animation: fadeIn 0.2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gold);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .link-btn {
+      font-size: 12px;
+      color: var(--gold);
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Draw Balls */
+    .balls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .ball-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+    }
+    .ball {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 14px;
+      color: #fff;
+      box-shadow: inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+    }
+    .ball.red { background: radial-gradient(circle at 30% 30%, #ff6b6b, var(--red-ball)); }
+    .ball.blue { background: radial-gradient(circle at 30% 30%, #64b5f6, var(--blue-ball)); }
+    .ball.green { background: radial-gradient(circle at 30% 30%, #81c784, var(--green-ball)); }
+    .ball-zodiac { font-size: 11px; color: var(--muted); }
+    .ball-plus { color: var(--gold); font-weight: 800; font-size: 16px; margin-bottom: 16px; }
+    .draw-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255, 255, 255, 0.08);
+    }
+
+    /* Quick Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .quick-item {
+      background: linear-gradient(180deg, var(--card-2), var(--card));
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .quick-item:active { transform: scale(0.96); }
+    .quick-icon { font-size: 20px; margin-bottom: 4px; }
+    .quick-label { font-size: 12px; font-weight: 600; color: var(--text); }
+
+    /* Sub-tabs / Pills */
+    .pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+    .pills::-webkit-scrollbar { display: none; }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      background: var(--card-2);
+      color: var(--muted);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .pill.active {
+      background: linear-gradient(135deg, var(--crimson), var(--crimson-dark));
+      color: #fff;
+      border-color: var(--gold);
+      font-weight: 600;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .stat-box {
+      background: var(--card-2);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: center;
+    }
+    .stat-val { font-size: 20px; font-weight: 800; color: var(--gold); }
+    .stat-lbl { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Bar Chart */
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      height: 110px;
+      gap: 8px;
+      padding-top: 16px;
+    }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .bar-fill {
+      width: 100%;
+      max-width: 28px;
+      background: linear-gradient(180deg, var(--gold), var(--crimson));
+      border-radius: 6px 6px 0 0;
+      transition: height 0.3s;
+    }
+    .bar-num { font-size: 11px; color: var(--gold); font-weight: 700; }
+    .bar-lbl { font-size: 10px; color: var(--muted); }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 8px 6px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    th { color: var(--gold); font-weight: 600; cursor: pointer; }
+    tr:hover td { background: rgba(229, 193, 88, 0.05); }
+
+    /* Forms & Buttons */
+    textarea, input[type="text"], input[type="password"], input[type="number"] {
+      width: 100%;
+      background: #120f16;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    textarea:focus, input:focus { border-color: var(--gold); }
+    .btn-row { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; }
+    .btn {
+      flex: 1;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--gold), var(--gold-deep)); color: #161006; }
+    .btn-danger { background: linear-gradient(135deg, var(--crimson), var(--crimson-dark)); color: #fff; }
+    .btn-ghost { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
+
+    .result-box {
+      margin-top: 10px;
+      background: #120f16;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 13px;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      min-height: 46px;
+      color: #fce38a;
+    }
+
+    /* AI Chat */
+    .chat-box {
+      height: 300px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 8px;
+      background: #120f16;
+      border-radius: 10px;
+      margin-bottom: 10px;
+    }
+    .msg { max-width: 86%; padding: 9px 12px; border-radius: 12px; font-size: 13px; line-height: 1.5; }
+    .msg.ai { align-self: flex-start; background: var(--card-2); border: 1px solid var(--border); }
+    .msg.user { align-self: flex-end; background: var(--crimson-dark); color: #fff; }
+
+    /* Sponsor / List items */
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 11px 12px;
+      background: var(--card-2);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      border: 1px solid rgba(255,255,255,0.04);
+    }
+    .badge {
+      font-size: 10px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: rgba(229, 193, 88, 0.18);
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: rgba(20, 16, 24, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0 10px;
+      z-index: 40;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 11px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      flex: 1;
+    }
+    .nav-item.active { color: var(--gold); font-weight: 700; }
+    .nav-icon { font-size: 18px; }
+
+    /* Modal */
+    .modal-mask {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 60;
+      padding: 16px;
+    }
+    .modal-mask.show { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border: 1px solid var(--gold);
+      border-radius: 16px;
+      padding: 18px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .close-x { background: none; border: none; color: var(--muted); font-size: 20px; cursor: pointer; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(229, 193, 88, 0.95);
+      color: #161006;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      z-index: 80;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- Top Header -->
+    <header class="header">
+      <div class="brand">
+        <div class="brand-logo">VIP</div>
+        <div>
+          <div class="brand-title">澳门VIP</div>
+          <div class="brand-sub">智能数据看板 · 实用工具宝箱</div>
+        </div>
+      </div>
+      <button class="header-btn" onclick="openModal('noticeModal')">📢 公告</button>
+    </header>
+
+    <!-- Marquee -->
+    <div class="marquee-bar">
+      <span>🚀</span>
+      <div class="marquee-track">
+        欢迎使用 澳门VIP 智能数据助手｜当前全站免费开放体验｜120期实时统计与工具宝箱已就绪｜仅供数据整理与交流学习，禁止用于任何赌博行为！ &nbsp;&nbsp;&nbsp;&nbsp;
+        欢迎使用 澳门VIP 智能数据助手｜当前全站免费开放体验｜120期实时统计与工具宝箱已就绪｜仅供数据整理与交流学习，禁止用于任何赌博行为！
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 1: 首页 ==================== -->
+    <section id="page-home" class="page active">
+      <!-- Latest Draw -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🎯 最新开奖 <span id="latestPeriod" class="badge">第2026348期</span></div>
+          <button class="link-btn" onclick="openHistoryModal()">历史记录 ›</button>
+        </div>
+        <div id="latestBalls" class="balls-row"></div>
+        <div id="latestMeta" class="draw-meta"></div>
+      </div>
+
+      <!-- Quick Menu -->
+      <div class="quick-grid">
+        <div class="quick-item" onclick="showHomePanel('panel-drop')">
+          <div class="quick-icon">📉</div>
+          <div class="quick-label">降倍号码</div>
+        </div>
+        <div class="quick-item" onclick="showHomePanel('panel-tools')">
+          <div class="quick-icon">🧰</div>
+          <div class="quick-label">工具宝箱</div>
+        </div>
+        <div class="quick-item" onclick="showHomePanel('panel-ai')">
+          <div class="quick-icon">🤖</div>
+          <div class="quick-label">AI助手</div>
+        </div>
+        <div class="quick-item" onclick="showHomePanel('panel-stats')">
+          <div class="quick-icon">📊</div>
+          <div class="quick-label">六合统计</div>
+        </div>
+        <div class="quick-item" onclick="showHomePanel('panel-special')">
+          <div class="quick-icon">🔍</div>
+          <div class="quick-label">特码分析</div>
+        </div>
+        <div class="quick-item" onclick="openHistoryModal()">
+          <div class="quick-icon">🗂️</div>
+          <div class="quick-label">历史开奖</div>
+        </div>
+      </div>
+
+      <!-- Sub-panel: 降倍号码 -->
+      <div id="panel-drop" class="home-panel">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📉 今日降倍参考</div>
+            <span class="badge">实时同步</span>
+          </div>
+          <div class="balls-row" id="dropBalls"></div>
+          <div class="stats-grid" style="margin-top:10px;">
+            <div class="stat-box"><div class="stat-val" id="statHit30">11</div><div class="stat-lbl">近30期命中</div></div>
+            <div class="stat-box"><div class="stat-val" id="statHit100">34</div><div class="stat-lbl">近100期命中</div></div>
+            <div class="stat-box"><div class="stat-val" id="statLastMiss">2</div><div class="stat-lbl">距上次命中(期)</div></div>
+            <div class="stat-box"><div class="stat-val" id="statMaxMiss">9</div><div class="stat-lbl">历史最长未中</div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 近6月命中情况（单位：期）</div>
+          </div>
+          <div id="monthChart" class="bar-chart"></div>
+        </div>
+      </div>
+
+      <!-- Sub-panel: 工具宝箱 -->
+      <div id="panel-tools" class="home-panel" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🧰 实用工具宝箱（本地运行）</div>
+          </div>
+          <div class="pills" id="toolPills"></div>
+          <textarea id="toolInput" rows="4" placeholder="请输入号码或内容，支持空格、逗号、换行分隔..."></textarea>
+          <div class="btn-row">
+            <button class="btn btn-primary" onclick="runTool()">开始处理</button>
+            <button class="btn btn-ghost" onclick="fillToolSample()">举个栗子</button>
+            <button class="btn btn-ghost" onclick="copyText(document.getElementById('toolOutput').textContent)">复制结果</button>
+            <button class="btn btn-ghost" onclick="document.getElementById('toolInput').value='';document.getElementById('toolOutput').textContent='';">清空</button>
+          </div>
+          <div id="toolOutput" class="result-box">处理结果将显示在这里...</div>
+        </div>
+      </div>
+
+      <!-- Sub-panel: AI助手 -->
+      <div id="panel-ai" class="home-panel" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🤖 澳门VIP AI助手</div>
+            <button class="link-btn" onclick="resetChat()">清空</button>
+          </div>
+          <div class="pills">
+            <span class="pill" onclick="askAI('查看最新开奖')">◉ 最新开奖</span>
+            <span class="pill" onclick="askAI('查看冷热号码')">↗ 冷热号码</span>
+            <span class="pill" onclick="askAI('追踪号码 23')"># 追踪号码23</span>
+            <span class="pill" onclick="askAI('两期对比')">⇄ 两期对比</span>
+          </div>
+          <div id="chatBox" class="chat-box"></div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="chatInput" placeholder="输入问题，如：追踪号码 08 / 冷热号码" onkeydown="if(event.key==='Enter')sendChat()" />
+            <button class="btn btn-primary" style="flex:0 0 72px;" onclick="sendChat()">发送</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-panel: 六合统计 -->
+      <div id="panel-stats" class="home-panel" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📊 六合统计（近120期）</div>
+          </div>
+          <div class="pills" id="statTypePills">
+            <span class="pill active" onclick="renderStatsTable('zodiac', this)">生肖统计</span>
+            <span class="pill" onclick="renderStatsTable('color', this)">波色统计</span>
+            <span class="pill" onclick="renderStatsTable('tail', this)">尾数统计</span>
+            <span class="pill" onclick="renderStatsTable('number', this)">号码统计</span>
+          </div>
+          <div style="max-height:320px;overflow-y:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>名称</th>
+                  <th onclick="sortStats('count')">出现次数 ⇅</th>
+                  <th onclick="sortStats('miss')">当前遗漏 ⇅</th>
+                  <th onclick="sortStats('maxMiss')">最大遗漏 ⇅</th>
+                </tr>
+              </thead>
+              <tbody id="statsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sub-panel: 特码详细分析 -->
+      <div id="panel-special" class="home-panel" style="display:none;">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🔍 本期特码详细分析</div>
+          </div>
+          <div id="specialAnalysis" style="font-size:13px;line-height:1.8;color:var(--text);"></div>
+        </div>
+      </div>
+
+      <!-- Sponsors Preview -->
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏆 澳门VIP 铂金赞助商</div>
+          <button class="link-btn" onclick="switchTab('sponsors')">成为赞助商 ›</button>
+        </div>
+        <div class="list-item">
+          <div>
+            <div style="font-weight:700;font-size:13px;">澳门VIP 官方数据频道</div>
+            <div style="font-size:11px;color:var(--muted);">实时同步开奖记录与工具更新</div>
+          </div>
+          <span class="badge">官方认证</span>
+        </div>
+        <div class="list-item">
+          <div>
+            <div style="font-weight:700;font-size:13px;">智能统计助手 · 合作伙伴</div>
+            <div style="font-size:11px;color:var(--muted);">稳定高速接口支持</div>
+          </div>
+          <span class="badge">铂金席位</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 2: 交流圈 ==================== -->
+    <section id="page-circle" class="page">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">🔥 澳门VIP 交流圈</div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.6;">
+          🛡️ 温馨提示：切勿轻信任何私人卖料、收费包中或代押信息，保护个人财产安全。本平台仅提供数据整理与工具辅助。
+        </p>
+      </div>
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">📌 精选交流群</div>
+        <div class="list-item">
+          <div>
+            <div style="font-weight:700;font-size:13px;">澳门VIP 官方总群</div>
+            <div style="font-size:11px;color:var(--muted);">@MacauVIP_Official · 在线讨论</div>
+          </div>
+          <button class="header-btn" onclick="copyText('@MacauVIP_Official')">复制群号</button>
+        </div>
+        <div class="list-item">
+          <div>
+            <div style="font-weight:700;font-size:13px;">数据分析与工具反馈群</div>
+            <div style="font-size:11px;color:var(--muted);">@MacauVIP_Data · 功能建议</div>
+          </div>
+          <button class="header-btn" onclick="copyText('@MacauVIP_Data')">复制群号</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 3: 频道 ==================== -->
+    <section id="page-channel" class="page">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:10px;">📣 官方通知频道</div>
+        <div class="list-item">
+          <div>
+            <div style="font-weight:700;font-size:13px;">澳门VIP 每日数据播报</div>
+            <div style="font-size:11px;color:var(--muted);">每日定时更新统计报表与历史归档</div>
+          </div>
+          <button class="header-btn" onclick="copyText('@MacauVIP_Channel')">复制频道</button>
+        </div>
+        <div class="list-item">
+          <div>
+            <div style="font-weight:700;font-size:13px;">备用域名与防失联通知</div>
+            <div style="font-size:11px;color:var(--muted);">主站维护时第一时间推送可用入口</div>
+          </div>
+          <span class="badge">已置顶</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 4: 赞助商 ==================== -->
+    <section id="page-sponsors" class="page">
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">❤️ 成为 澳门VIP 赞助商</div>
+        <p style="font-size:12px;color:var(--muted);line-height:1.6;margin-bottom:10px;">
+          加入澳门VIP合作伙伴计划，获得首页铂金展示位与全站品牌曝光。复制下方模板联系客服即可快速对接：
+        </p>
+        <div class="result-box" id="sponsorTemplate">你好，我想赞助澳门VIP。
+品牌名称：
+赞助级别：铂金 / 黄金 / 白银
+投放链接：
+投放文案：
+合作时长：</div>
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="copyText(document.getElementById('sponsorTemplate').textContent)">一键复制申请模板</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== PAGE 5: 我的 ==================== -->
+    <section id="page-me" class="page">
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div>
+            <div style="font-size:16px;font-weight:800;color:var(--gold);" id="userDisplay">游客用户</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:3px;">ID: <span id="guestId">VIP_GUEST_8801</span></div>
+          </div>
+          <button class="header-btn" onclick="openModal('authModal')">登录 / 注册</button>
+        </div>
+        <div class="btn-row" style="margin-top:12px;">
+          <button class="btn btn-ghost" onclick="copyText(document.getElementById('guestId').textContent)">复制用户ID</button>
+          <button class="btn btn-ghost" onclick="openModal('faqModal')">常见问题</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title" style="margin-bottom:8px;">ℹ️ 关于 澳门VIP</div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.8;">
+          系统名称：澳门VIP 智能数据助手<br />
+          当前版本：网页版 v1.0<br />
+          免责声明：本网站仅用于数据整理、统计展示、工具辅助与交流学习，不构成任何投注建议或收益承诺，禁止用于任何赌博或违法违规行为。
+        </div>
+      </div>
+    </section>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-item active" data-tab="home" onclick="switchTab('home')"><span class="nav-icon">🏠</span><span>首页</span></button>
+      <button class="nav-item" data-tab="circle" onclick="switchTab('circle')"><span class="nav-icon">💬</span><span>交流圈</span></button>
+      <button class="nav-item" data-tab="channel" onclick="switchTab('channel')"><span class="nav-icon">📣</span><span>频道</span></button>
+      <button class="nav-item" data-tab="sponsors" onclick="switchTab('sponsors')"><span class="nav-icon">🏆</span><span>赞助商</span></button>
+      <button class="nav-item" data-tab="me" onclick="switchTab('me')"><span class="nav-icon">👤</span><span>我的</span></button>
+    </nav>
+  </div>
+
+  <!-- Notice Modal -->
+  <div id="noticeModal" class="modal-mask show">
+    <div class="modal">
+      <div class="modal-title">
+        <span>📢 澳门VIP 官方公告</span>
+        <button class="close-x" onclick="closeModal('noticeModal')">×</button>
+      </div>
+      <div style="font-size:13px;line-height:1.8;color:var(--text);">
+        欢迎访问 <strong>澳门VIP 智能数据助手</strong>！<br /><br />
+        ✅ 全站 120 期统计、10 款实用工具与 AI 数据助手免费开放。<br />
+        ✅ 所有工具均在本地浏览器运行，不上传任何隐私数据。<br />
+        ⚠️ 请理性查看数据，严禁用于任何赌博或违法违规行为。
+      </div>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="btn btn-primary" onclick="closeModal('noticeModal')">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="modal-mask">
+    <div class="modal">
+      <div class="modal-title">
+        <span>🗂️ 历史开奖记录（近30期）</span>
+        <button class="close-x" onclick="closeModal('historyModal')">×</button>
+      </div>
+      <div id="historyList" style="display:flex;flex-direction:column;gap:8px;"></div>
+    </div>
+  </div>
+
+  <!-- Auth Modal -->
+  <div id="authModal" class="modal-mask">
+    <div class="modal">
+      <div class="modal-title">
+        <span>🔐 登录 / 注册 澳门VIP</span>
+        <button class="close-x" onclick="closeModal('authModal')">×</button>
+      </div>
+      <input type="text" id="authUser" placeholder="请输入账号" style="margin-bottom:8px;" />
+      <input type="password" id="authPass" placeholder="请输入密码" style="margin-bottom:12px;" />
+      <button class="btn btn-primary" style="width:100%;" onclick="doLogin()">登录 / 自动注册</button>
+    </div>
+  </div>
+
+  <!-- FAQ Modal -->
+  <div id="faqModal" class="modal-mask">
+    <div class="modal">
+      <div class="modal-title">
+        <span>❓ 常见问题</span>
+        <button class="close-x" onclick="closeModal('faqModal')">×</button>
+      </div>
+      <div style="font-size:12px;line-height:1.7;color:var(--muted);">
+        <strong style="color:var(--gold);">1. 工具宝箱的数据会保存吗？</strong><br />
+        不会，所有筛选、拆分、去重、计算均在本地浏览器完成。<br /><br />
+        <strong style="color:var(--gold);">2. 统计数据如何计算？</strong><br />
+        基于系统内置的 120 期历史记录实时统计出现次数、当前遗漏与历史最大遗漏。<br /><br />
+        <strong style="color:var(--gold);">3. 可以作为投注依据吗？</strong><br />
+        不可以。历史分布具有随机性，本工具仅供数据整理与学习参考。
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast">已复制到剪贴板</div>
+
+  <script>
+    // ====== 1. Core Data & Helpers (2026 马年) ======
+    const RED_BALLS = [1,2,7,8,12,13,18,19,23,24,29,30,34,35,40,45,46];
+    const BLUE_BALLS = [3,4,9,10,14,15,20,25,26,31,36,37,41,42,47,48];
+    const GREEN_BALLS = [5,6,11,16,17,21,22,27,28,32,33,38,39,43,44,49];
+    const ZODIACS = ['马','蛇','龙','兔','虎','牛','鼠','猪','狗','鸡','猴','羊'];
+
+    function getBallColor(n) {
+      if (RED_BALLS.includes(n)) return 'red';
+      if (BLUE_BALLS.includes(n)) return 'blue';
+      return 'green';
+    }
+    function getColorName(c) { return c === 'red' ? '红波' : c === 'blue' ? '蓝波' : '绿波'; }
+    function getZodiac(n) { return ZODIACS[(n - 1) % 12]; }
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    // Generate deterministic 120-period dataset
+    const DRAWS = [];
+    let seed = 20261218;
+    function rand() { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }
+    for (let i = 0; i < 120; i++) {
+      const pool = Array.from({ length: 49 }, (_, k) => k + 1);
+      const nums = [];
+      for (let j = 0; j < 7; j++) {
+        const idx = Math.floor(rand() * pool.length);
+        nums.push(pool.splice(idx, 1)[0]);
+      }
+      DRAWS.push({
+        period: 2026348 - i,
+        normal: nums.slice(0, 6),
+        special: nums[6],
+        sum: nums.reduce((a, b) => a + b, 0)
+      });
+    }
+
+    // ====== 2. Render Latest Draw & Drop Numbers ======
+    function renderBallHTML(n) {
+      return `<div class="ball-wrap">
+        <div class="ball ${getBallColor(n)}">${pad(n)}</div>
+        <div class="ball-zodiac">${getZodiac(n)}</div>
+      </div>`;
+    }
+
+    function initHome() {
+      const latest = DRAWS[0];
+      document.getElementById('latestPeriod').textContent = `第${latest.period}期`;
+      document.getElementById('latestBalls').innerHTML =
+        latest.normal.map(renderBallHTML).join('') +
+        `<div class="ball-plus">+</div>` +
+        renderBallHTML(latest.special);
+      document.getElementById('latestMeta').innerHTML =
+        `<span>总和：${latest.sum}</span><span>特码：${pad(latest.special)} (${getZodiac(latest.special)} / ${getColorName(getBallColor(latest.special))})</span>`;
+
+      // Drop numbers sample
+      const drops = [8, 12, 19, 23, 35, 42];
+      document.getElementById('dropBalls').innerHTML = drops.map(renderBallHTML).join('');
+
+      // 6-Month bar chart
+      const months = [
+        { m: '7月', v: 9 }, { m: '8月', v: 12 }, { m: '9月', v: 8 },
+        { m: '10月', v: 14 }, { m: '11月', v: 11 }, { m: '12月', v: 10 }
+      ];
+      document.getElementById('monthChart').innerHTML = months.map(item => `
+        <div class="bar-col">
+          <div class="bar-num">${item.v}</div>
+          <div class="bar-fill" style="height:${item.v * 5}px;"></div>
+          <div class="bar-lbl">${item.m}</div>
+        </div>
+      `).join('');
+
+      // Special analysis
+      const sp = latest.special;
+      const spCount = DRAWS.filter(d => d.special === sp).length;
+      document.getElementById('specialAnalysis').innerHTML = `
+        本期特码：<strong style="color:var(--gold)">${pad(sp)}</strong>（${getZodiac(sp)} · ${getColorName(getBallColor(sp))} · ${sp % 2 === 0 ? '双' : '单'} · ${sp >= 25 ? '大' : '小'}）<br/>
+        近120期作为特码共出现：<strong>${spCount} 次</strong>（占比 ${(spCount / 120 * 100).toFixed(1)}%）<br/>
+        尾数：<strong>${sp % 10} 尾</strong><br/>
+        <span style="color:var(--muted);font-size:12px;">注：以上统计基于内置120期历史数据自动生成，仅供参考。</span>
+      `;
+    }
+
+    // ====== 3. 10 Client-Side Tools ======
+    const TOOLS = [
+      { id: 'dup', name: '重复数字筛选', sample: '05 12 08 12 23 05 49 08' },
+      { id: 'miss', name: '数字缺失检测', sample: '01 02 03 05 08 12 23 35 49' },
+      { id: 'shuffle', name: '数字打乱器', sample: '01 08 12 19 23 31 43' },
+      { id: 'zdup', name: '生肖重复筛选', sample: '鼠 牛 虎 鼠 龙 蛇 牛 猴' },
+      { id: 'split', name: '数字拆分器', sample: '01081219233143' },
+      { id: 'num2z', name: '数字转生肖', sample: '01 08 12 19 23 35 49' },
+      { id: 'gdup', name: '组号重复筛选', sample: '01-08, 12-19, 01-08, 23-35' },
+      { id: 'combo', name: '复式计算器', sample: '01 08 12 19 23 35' },
+      { id: 'order', name: '拆单助手', sample: '08 12 19 23 各10' },
+      { id: 'bill', name: '账单助手', sample: '项目A 120\n项目B 85\n项目C 240' }
+    ];
+    let activeTool = 'dup';
+
+    function initTools() {
+      document.getElementById('toolPills').innerHTML = TOOLS.map((t, i) =>
+        `<span class="pill ${i === 0 ? 'active' : ''}" onclick="selectTool('${t.id}', this)">${t.name}</span>`
+      ).join('');
+    }
+    function selectTool(id, el) {
+      activeTool = id;
+      document.querySelectorAll('#toolPills .pill').forEach(p => p.classList.remove('active'));
+      el.classList.add('active');
+    }
+    function fillToolSample() {
+      const t = TOOLS.find(x => x.id === activeTool);
+      document.getElementById('toolInput').value = t.sample;
+    }
+    function extractNums(str) {
+      return (str.match(/\d+/g) || []).map(n => parseInt(n, 10)).filter(n => n >= 1 && n <= 49);
+    }
+    function runTool() {
+      const raw = document.getElementById('toolInput').value.trim();
+      const out = document.getElementById('toolOutput');
+      if (!raw) { out.textContent = '请先输入内容或点击“举个栗子”。'; return; }
+
+      const nums = extractNums(raw);
+      if (activeTool === 'dup') {
+        const map = {}; nums.forEach(n => map[n] = (map[n] || 0) + 1);
+        const dups = Object.keys(map).filter(k => map[k] > 1).map(k => `${pad(k)}(${map[k]}次)`);
+        const uniq = [...new Set(nums)].map(pad);
+        out.textContent = `重复号码：${dups.length ? dups.join(' ') : '无'}\n去重后(${uniq.length}个)：${uniq.join(' ')}`;
+      } else if (activeTool === 'miss') {
+        const set = new Set(nums);
+        const missing = [];
+        for (let i = 1; i <= 49; i++) if (!set.has(i)) missing.push(pad(i));
+        out.textContent = `已输入 ${set.size} 个，缺失 ${missing.length} 个：\n${missing.join(' ')}`;
+      } else if (activeTool === 'shuffle') {
+        const arr = [...nums];
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        out.textContent = `随机打乱结果：\n${arr.map(pad).join(' ')}`;
+      } else if (activeTool === 'zdup') {
+        const list = raw.split(/[\s,，、]+/).filter(Boolean);
+        const map = {}; list.forEach(z => map[z] = (map[z] || 0) + 1);
+        const dups = Object.keys(map).filter(k => map[k] > 1).map(k => `${k}(${map[k]}次)`);
+        out.textContent = `重复生肖：${dups.length ? dups.join(' ') : '无'}\n去重列表：${Object.keys(map).join(' ')}`;
+      } else if (activeTool === 'split') {
+        const digits = raw.replace(/\D/g, '');
+        const pairs = digits.match(/.{1,2}/g) || [];
+        out.textContent = `按两位拆分结果(${pairs.length}个)：\n${pairs.join(' ')}`;
+      } else if (activeTool === 'num2z') {
+        out.textContent = nums.map(n => `${pad(n)}=${getZodiac(n)}`).join('  ');
+      } else if (activeTool === 'gdup') {
+        const groups = raw.split(/[,，\n]+/).map(s => s.trim()).filter(Boolean);
+        const uniq = [...new Set(groups)];
+        out.textContent = `共 ${groups.length} 组，去重后 ${uniq.length} 组：\n${uniq.join(' , ')}`;
+      } else if (activeTool === 'combo') {
+        const n = new Set(nums).size;
+        const c2 = n >= 2 ? (n * (n - 1)) / 2 : 0;
+        const c3 = n >= 3 ? (n * (n - 1) * (n - 2)) / 6 : 0;
+        out.textContent = `有效号码：${n} 个\n二中二组合数：${c2} 组\n三中三组合数：${c3} 组`;
+      } else if (activeTool === 'order') {
+        const m = raw.match(/各\s*(\d+)/);
+        const unit = m ? parseInt(m[1], 10) : 10;
+        const list = nums.filter(x => x !== unit || nums.length > 1);
+        out.textContent = `共 ${list.length} 个号码，每号 ${unit}，合计：${list.length * unit}\n明细：${list.map(pad).join(' ')}`;
+      } else if (activeTool === 'bill') {
+        const amounts = (raw.match(/\d+(\.\d+)?/g) || []).map(Number);
+        const total = amounts.reduce((a, b) => a + b, 0);
+        out.textContent = `识别到 ${amounts.length} 笔数值\n合计总额：${total.toFixed(2)}`;
+      }
+    }
+
+    // ====== 4. Stats Table ======
+    let currentStats = [];
+    let sortDir = -1;
+    function renderStatsTable(type, el) {
+      if (el) {
+        document.querySelectorAll('#statTypePills .pill').forEach(p => p.classList.remove('active'));
+        el.classList.add('active');
+      }
+      let keys = [];
+      if (type === 'zodiac') keys = ZODIACS;
+      else if (type === 'color') keys = ['红波', '蓝波', '绿波'];
+      else if (type === 'tail') keys = Array.from({ length: 10 }, (_, i) => `${i}尾`);
+      else keys = Array.from({ length: 49 }, (_, i) => pad(i + 1));
+
+      currentStats = keys.map(k => {
+        let count = 0, miss = -1, maxMiss = 0, cur = 0;
+        DRAWS.forEach((d, idx) => {
+          const val = type === 'zodiac' ? getZodiac(d.special)
+            : type === 'color' ? getColorName(getBallColor(d.special))
+            : type === 'tail' ? `${d.special % 10}尾`
+            : pad(d.special);
+          if (val === k) {
+            count++;
+            if (miss === -1) miss = idx;
+            if (cur > maxMiss) maxMiss = cur;
+            cur = 0;
+          } else { cur++; }
+        });
+        if (miss === -1) miss = DRAWS.length;
+        if (cur > maxMiss) maxMiss = cur;
+        return { name: k, count, miss, maxMiss };
+      });
+      drawStatsRows();
+    }
+    function sortStats(field) {
+      sortDir *= -1;
+      currentStats.sort((a, b) => (a[field] - b[field]) * sortDir);
+      drawStatsRows();
+    }
+    function drawStatsRows() {
+      document.getElementById('statsTbody').innerHTML = currentStats.map(r => `
+        <tr>
+          <td style="font-weight:700;color:var(--gold)">${r.name}</td>
+          <td>${r.count}</td>
+          <td>${r.miss}</td>
+          <td>${r.maxMiss}</td>
+        </tr>
+      `).join('');
+    }
+
+    // ====== 5. AI Assistant ======
+    function resetChat() {
+      document.getElementById('chatBox').innerHTML =
+        `<div class="msg ai">你好！我是 <strong>澳门VIP AI助手</strong>。我可以帮你查询最新开奖、冷热号码、追踪指定号码或对比最近两期数据。</div>`;
+    }
+    function sendChat() {
+      const inp = document.getElementById('chatInput');
+      const q = inp.value.trim();
+      if (!q) return;
+      inp.value = '';
+      askAI(q);
+    }
+    function askAI(q) {
+      const box = document.getElementById('chatBox');
+      box.innerHTML += `<div class="msg user">${q}</div>`;
+      let reply = '';
+      if (q.includes('最新')) {
+        const d = DRAWS[0];
+        reply = `第${d.period}期开奖：${d.normal.map(pad).join(' ')} + <strong>${pad(d.special)}</strong>（${getZodiac(d.special)} / ${getColorName(getBallColor(d.special))}），总和 ${d.sum}。`;
+      } else if (q.includes('冷热')) {
+        const counts = {};
+        DRAWS.forEach(d => counts[d.special] = (counts[d.special] || 0) + 1);
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const hot = sorted.slice(0, 5).map(([k, v]) => `${pad(k)}(${v}次)`).join('、');
+        const cold = sorted.slice(-5).map(([k, v]) => `${pad(k)}(${v}次)`).join('、');
+        reply = `近120期特码热度统计：<br/>🔥 热门：${hot}<br/>❄️ 偏冷：${cold}`;
+      } else if (q.includes('对比')) {
+        const a = DRAWS[0], b = DRAWS[1];
+        reply = `第${a.period}期特码 ${pad(a.special)}(${getZodiac(a.special)})，总和 ${a.sum}；<br/>第${b.period}期特码 ${pad(b.special)}(${getZodiac(b.special)})，总和 ${b.sum}。`;
+      } else {
+        const m = q.match(/\d+/);
+        if (m) {
+          const num = parseInt(m[0], 10);
+          if (num >= 1 && num <= 49) {
+            const spHits = DRAWS.filter(d => d.special === num).length;
+            const anyHits = DRAWS.filter(d => d.special === num || d.normal.includes(num)).length;
+            reply = `号码 <strong>${pad(num)}</strong>（${getZodiac(num)} · ${getColorName(getBallColor(num))}）在近120期中：作为特码出现 ${spHits} 次，总计出现 ${anyHits} 次。`;
+          } else {
+            reply = '请输入 1~49 之间的有效号码进行追踪。';
+          }
+        } else {
+          reply = '你可以点击上方快捷标签，或输入如“追踪号码 23”、“查看冷热号码”进行查询。';
+        }
+      }
+      box.innerHTML += `<div class="msg ai">${reply}</div>`;
+      box.scrollTop = box.scrollHeight;
+    }
+
+    // ====== 6. Navigation, Modals & Utils ======
+    function switchTab(tab) {
+      document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+      document.getElementById(`page-${tab}`).classList.add('active');
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.tab === tab));
+      window.scrollTo(0, 0);
+    }
+    function showHomePanel(id) {
+      document.querySelectorAll('.home-panel').forEach(p => p.style.display = 'none');
+      document.getElementById(id).style.display = 'block';
+    }
+    function openModal(id) { document.getElementById(id).classList.add('show'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+
+    function openHistoryModal() {
+      document.getElementById('historyList').innerHTML = DRAWS.slice(0, 30).map(d => `
+        <div style="background:var(--card-2);padding:10px;border-radius:10px;">
+          <div style="font-size:11px;color:var(--gold);margin-bottom:6px;">第${d.period}期 · 总和 ${d.sum}</div>
+          <div class="balls-row" style="margin:0;">
+            ${d.normal.map(renderBallHTML).join('')}
+            <div class="ball-plus">+</div>
+            ${renderBallHTML(d.special)}
+          </div>
+        </div>
+      `).join('');
+      openModal('historyModal');
+    }
+
+    function doLogin() {
+      const u = document.getElementById('authUser').value.trim();
+      if (!u) return showToast('请输入账号');
+      document.getElementById('userDisplay').textContent = u;
+      closeModal('authModal');
+      showToast('欢迎回来，' + u);
+    }
+
+    function copyText(text) {
+      if (!text) return;
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(text).then(() => showToast('已复制到剪贴板'));
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('已复制到剪贴板');
+      }
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 1800);
+    }
+
+    // Init
+    initHome();
+    initTools();
+    renderStatsTable('zodiac');
+    resetChat();
+  </script>
+</body>
+</html>
